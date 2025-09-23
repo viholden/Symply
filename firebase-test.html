@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        button { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-danger { background-color: #dc3545; color: white; }
+        pre { background-color: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Firebase Connection Test</h1>
+    <div id="status"></div>
+    
+    <div>
+        <button id="testConnection" class="btn-primary">Test Firebase Connection</button>
+        <button id="testAuth" class="btn-primary">Test Google Auth</button>
+        <button id="testFirestore" class="btn-primary">Test Firestore Write</button>
+        <button id="signOut" class="btn-danger" style="display: none;">Sign Out</button>
+    </div>
+    
+    <div id="output"></div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore, doc, setDoc, getDoc, collection, addDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Your Firebase config (replace with your actual config)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBvJH0rLdGSc4-KwP8Qhz_iCb0KmGXHqJc",
+            authDomain: "symply-fb60b.firebaseapp.com",
+            projectId: "symply-fb60b",
+            storageBucket: "symply-fb60b.firebasestorage.app",
+            messagingSenderId: "166325063300",
+            appId: "1:166325063300:web:e9a5e6ffddd31f6f1e58c2"
+        };
+
+        // Initialize Firebase
+        let app, auth, db;
+        let currentUser = null;
+
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}:</strong> ${message}`;
+            output.appendChild(div);
+            console.log(message);
+        }
+
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.className = `status ${type}`;
+            status.textContent = message;
+        }
+
+        // Test Firebase initialization
+        document.getElementById('testConnection').addEventListener('click', async () => {
+            try {
+                updateStatus('Testing Firebase connection...', 'info');
+                
+                // Initialize Firebase
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                
+                log('✅ Firebase app initialized successfully', 'success');
+                log(`📱 App name: ${app.name}`, 'info');
+                log(`🔐 Auth domain: ${firebaseConfig.authDomain}`, 'info');
+                log(`🗄️ Project ID: ${firebaseConfig.projectId}`, 'info');
+                log(`🌍 Firestore instance created`, 'success');
+                
+                updateStatus('Firebase connection successful!', 'success');
+                
+            } catch (error) {
+                log(`❌ Firebase initialization failed: ${error.message}`, 'error');
+                updateStatus('Firebase connection failed!', 'error');
+                console.error('Full error:', error);
+            }
+        });
+
+        // Test Google Auth
+        document.getElementById('testAuth').addEventListener('click', async () => {
+            try {
+                updateStatus('Testing Google authentication...', 'info');
+                
+                if (!auth) {
+                    log('❌ Firebase not initialized. Please test connection first.', 'error');
+                    return;
+                }
+                
+                const provider = new GoogleAuthProvider();
+                const result = await signInWithPopup(auth, provider);
+                currentUser = result.user;
+                
+                log('✅ Google authentication successful!', 'success');
+                log(`👤 User: ${currentUser.displayName} (${currentUser.email})`, 'info');
+                log(`🆔 UID: ${currentUser.uid}`, 'info');
+                
+                updateStatus(`Signed in as ${currentUser.displayName}`, 'success');
+                document.getElementById('signOut').style.display = 'inline-block';
+                
+            } catch (error) {
+                log(`❌ Google authentication failed: ${error.message}`, 'error');
+                updateStatus('Authentication failed!', 'error');
+                console.error('Full error:', error);
+            }
+        });
+
+        // Test Firestore write
+        document.getElementById('testFirestore').addEventListener('click', async () => {
+            try {
+                updateStatus('Testing Firestore write...', 'info');
+                
+                if (!db) {
+                    log('❌ Firestore not initialized. Please test connection first.', 'error');
+                    return;
+                }
+                
+                if (!currentUser) {
+                    log('❌ Not authenticated. Please sign in first.', 'error');
+                    return;
+                }
+                
+                // Test write to user's collection
+                const testData = {
+                    test: true,
+                    timestamp: new Date(),
+                    message: 'Firebase connection test successful!'
+                };
+                
+                log('📝 Attempting to write test document...', 'info');
+                
+                // Try to write to the user's logs collection
+                const docRef = await addDoc(collection(db, `users/${currentUser.uid}/logs`), testData);
+                log(`✅ Test document written successfully!`, 'success');
+                log(`📄 Document ID: ${docRef.id}`, 'info');
+                
+                // Try to read it back
+                log('📖 Attempting to read test document...', 'info');
+                const docSnap = await getDoc(docRef);
+                
+                if (docSnap.exists()) {
+                    log('✅ Test document read successfully!', 'success');
+                    log(`📄 Document data: ${JSON.stringify(docSnap.data(), null, 2)}`, 'info');
+                } else {
+                    log('⚠️ Test document not found after write', 'error');
+                }
+                
+                updateStatus('Firestore test successful!', 'success');
+                
+            } catch (error) {
+                log(`❌ Firestore test failed: ${error.message}`, 'error');
+                log(`🚨 Error code: ${error.code}`, 'error');
+                updateStatus('Firestore test failed!', 'error');
+                console.error('Full error:', error);
+                
+                if (error.code === 'permission-denied') {
+                    log('🔒 Permission denied - check Firestore security rules', 'error');
+                } else if (error.code === 'unavailable') {
+                    log('🌐 Service unavailable - check if Firestore is enabled', 'error');
+                }
+            }
+        });
+
+        // Sign out
+        document.getElementById('signOut').addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                currentUser = null;
+                log('✅ Signed out successfully', 'success');
+                updateStatus('Signed out', 'info');
+                document.getElementById('signOut').style.display = 'none';
+            } catch (error) {
+                log(`❌ Sign out failed: ${error.message}`, 'error');
+            }
+        });
+
+        // Initialize on page load
+        updateStatus('Ready to test Firebase connection', 'info');
+        log('🚀 Firebase test page loaded. Click "Test Firebase Connection" to begin.', 'info');
+        
+    </script>
+</body>
+</html>

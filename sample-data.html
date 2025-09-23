@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Sample Data - Symply</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #e8f4f8 0%, #d8f0e8 100%);
+            border-radius: 12px;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #4338ca;
+        }
+        .btn-secondary {
+            background: #6b7280;
+        }
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .success {
+            background: #d1f2eb;
+            color: #0f5132;
+            border: 1px solid #b5e7d1;
+        }
+        .info {
+            background: #cce4f7;
+            color: #0a58ca;
+            border: 1px solid #9ec5fe;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🧪 Symply Demo - Sample Data Setup</h1>
+        <p>This will add sample symptom entries so you can test the AI report generation immediately.</p>
+        
+        <div id="status" class="status info">
+            <strong>Ready to add sample data</strong><br>
+            Click the button below to add 5 sample symptom entries with various severities and triggers.
+        </div>
+
+        <button id="addDataBtn" class="btn" onclick="addSampleData()">
+            📊 Add Sample Symptom Data
+        </button>
+
+        <div id="dataPreview" style="display: none;">
+            <h3>📋 Sample Data Added:</h3>
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Severity</th>
+                        <th>Trigger</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody id="dataTableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div id="nextSteps" style="display: none;">
+            <a href="http://localhost:5175/report" class="btn">
+                🤖 Generate AI Report Now
+            </a>
+            <a href="http://localhost:5175/dashboard" class="btn btn-secondary">
+                📝 View Dashboard
+            </a>
+        </div>
+
+        <div style="margin-top: 30px; font-size: 14px; color: #6b7280;">
+            <p><strong>Note:</strong> This demo uses intelligent pattern analysis to generate insights from your symptom data. For enhanced AI analysis with Falcon-7B-Instruct, add your free Hugging Face API key.</p>
+        </div>
+    </div>
+
+    <script>
+        function addSampleData() {
+            const sampleSymptomEntries = [
+                {
+                    id: 'sample-1',
+                    timestamp: new Date('2025-09-20T10:30:00'),
+                    date: '2025-09-20',
+                    time: '10:30',
+                    whatHappened: 'Woke up with mild headache and some nausea',
+                    description: 'Woke up with mild headache and some nausea',
+                    severity: 4,
+                    trigger: 'Sleep'
+                },
+                {
+                    id: 'sample-2', 
+                    timestamp: new Date('2025-09-21T14:15:00'),
+                    date: '2025-09-21',
+                    time: '14:15',
+                    whatHappened: 'Severe flare-up after lunch, stomach cramping and fatigue',
+                    description: 'Severe flare-up after lunch, stomach cramping and fatigue',
+                    severity: 8,
+                    trigger: 'Food'
+                },
+                {
+                    id: 'sample-3',
+                    timestamp: new Date('2025-09-21T18:45:00'),
+                    date: '2025-09-21', 
+                    time: '18:45',
+                    whatHappened: 'Stress-induced symptoms during work presentation',
+                    description: 'Stress-induced symptoms during work presentation',
+                    severity: 6,
+                    trigger: 'Stress'
+                },
+                {
+                    id: 'sample-4',
+                    timestamp: new Date('2025-09-22T09:00:00'),
+                    date: '2025-09-22',
+                    time: '09:00', 
+                    whatHappened: 'Feeling better today, just slight discomfort',
+                    description: 'Feeling better today, just slight discomfort',
+                    severity: 2,
+                    trigger: 'Unknown'
+                },
+                {
+                    id: 'sample-5',
+                    timestamp: new Date('2025-09-22T16:30:00'),
+                    date: '2025-09-22',
+                    time: '16:30',
+                    whatHappened: 'Another food-related episode, dairy might be the issue',
+                    description: 'Another food-related episode, dairy might be the issue', 
+                    severity: 7,
+                    trigger: 'Food'
+                }
+            ];
+
+            // Add to localStorage
+            localStorage.setItem('symply_entries', JSON.stringify(sampleSymptomEntries));
+            
+            // Update UI
+            document.getElementById('status').innerHTML = '<strong>✅ Success!</strong><br>Added 5 sample symptom entries with various severities (2-8/10) and triggers.';
+            document.getElementById('status').className = 'status success';
+            document.getElementById('addDataBtn').style.display = 'none';
+            document.getElementById('dataPreview').style.display = 'block';
+            document.getElementById('nextSteps').style.display = 'block';
+
+            // Populate table
+            const tbody = document.getElementById('dataTableBody');
+            sampleSymptomEntries.forEach(entry => {
+                const row = tbody.insertRow();
+                row.insertCell(0).textContent = entry.date;
+                row.insertCell(1).textContent = entry.severity + '/10';
+                row.insertCell(2).textContent = entry.trigger;
+                row.insertCell(3).textContent = entry.description.substring(0, 40) + (entry.description.length > 40 ? '...' : '');
+            });
+
+            console.log('✅ Sample data added successfully!');
+            console.table(sampleSymptomEntries.map(entry => ({
+                Date: entry.date,
+                Time: entry.time,
+                Description: entry.description.substring(0, 30) + '...',
+                Severity: entry.severity + '/10',
+                Trigger: entry.trigger
+            })));
+        }
+    </script>
+</body>
+</html>
