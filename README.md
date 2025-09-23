@@ -2,7 +2,7 @@
 
 Symply is a clean, calming, privacy‑friendly web app for logging symptoms, spotting patterns, and generating AI‑assisted summaries you can share with a healthcare professional. Built to feel supportive—not clinical.
 
-👉 Live Demo: https://symply-ea2dc.web.app/report
+👉 Live Demo: https://symply-ea2dc.web.app
 
 ---
 
